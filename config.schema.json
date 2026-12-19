@@ -1,0 +1,17 @@
+{
+  "schema": {
+    "httpPort": {
+      "type": "integer",
+      "title": "HTTP Server Port",
+      "default": 80,
+      "advanced": true,
+      "description": "Port for the emulated Hue bridge; 80 works best for Alexa discovery."
+    },
+    "bridgeName": {
+      "type": "string",
+      "title": "Bridge Name",
+      "default": "Doimus Bridge",
+      "placeholder": "Shown in Alexa app"
+    }
+  }
+}

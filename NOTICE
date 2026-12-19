@@ -1,0 +1,15 @@
+doimus-alexa
+Copyright 2024-2026 Matteo Crippa
+
+This product includes software originally developed by third parties.
+
+------------------------------------------------------------------------------
+
+homebridge-alexa
+https://github.com/NorthernMan54/homebridge-alexa
+Licence: Apache-2.0
+Source:  index.js
+
+Modified for Doimus:
+The HomeKit accessory layer was replaced by the Doimus native plugin API. The emulated Hue bridge was rewritten against the Hue local API and the Doimus device registry. The upstream declares Apache-2.0 in package.json but ships no LICENSE file, so there is no NOTICE to reproduce.
+

@@ -1,0 +1,16 @@
+{
+  "name": "doimus-alexa",
+  "version": "0.1.0",
+  "description": "Doimus plugin — expose devices to Amazon Alexa via emulated Hue bridge",
+  "license": "Apache-2.0",
+  "main": "index.js",
+  "doimus": {
+    "type": "native"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-alexa.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-alexa/issues",
+  "homepage": "https://github.com/doimushome/doimus-alexa#readme"
+}
