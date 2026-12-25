@@ -8,10 +8,6 @@ let knownDevices = new Map();
 let alexaUsername = null;
 let bridgeId = null;
 
-function genBridgeId() {
-  return "001788" + crypto.randomBytes(3).toString("hex");
-}
-
 function deviceToHueLight(deviceId, device) {
   const state = device.state || {};
   const uniqueid = deviceId.replace(/[^a-f0-9]/g, "").slice(0, 16).padEnd(16, "0");
@@ -33,13 +29,9 @@ function deviceToHueLight(deviceId, device) {
 }
 
 function buildLights() {
-  const lights = {};
-  let lightId = 1;
-  for (const [deviceId, device] of knownDevices) {
-    lights[lightId] = deviceToHueLight(deviceId, device);
-    lightId++;
-  }
-  return lights;
+  return Object.fromEntries(
+    [...knownDevices].map(([deviceId, device], i) => [i + 1, deviceToHueLight(deviceId, device)]),
+  );
 }
 
 function lightAt(id) {
@@ -72,7 +64,8 @@ const STATE_FIELDS = {
 };
 
 function notFound(res, address) {
-  res.status(404).json([{ error: { type: 3, address, description: "Not found" } }]);
+  res.statusCode = 404;
+  res.json([{ error: { type: 3, address, description: "Not found" } }]);
 }
 
 function decodeSegment(raw) {
@@ -83,7 +76,7 @@ module.exports = {
   async start(config, api) {
     savedApi = api;
     log = (level, msg) => api.log(level, `[Alexa] ${msg}`);
-    bridgeId = genBridgeId();
+    bridgeId = "001788" + crypto.randomBytes(3).toString("hex");
     alexaUsername = null;
 
     api.subscribeDeviceEvents();
@@ -101,7 +94,8 @@ module.exports = {
 
       if (method === "GET" && p === "/description.xml") {
         const ip = req.socket.localAddress === "::1" ? "127.0.0.1" : req.socket.localAddress.replace(/^::ffff:/, "");
-        res.type("application/xml").send(`<?xml version="1.0"?>
+        res.setHeader("Content-Type", "application/xml");
+        res.end(`<?xml version="1.0"?>
 <root xmlns="urn:schemas-upnp-org:device-1-0">
   <specVersion><major>1</major><minor>0</minor></specVersion>
   <URLBase>http://${ip}:${config.httpPort || 80}/</URLBase>
@@ -196,14 +190,10 @@ module.exports = {
     }
 
     server = http.createServer((req, res) => {
-      res.status = function (code) { res.statusCode = code; return res; };
       res.json = function (data) {
         res.setHeader("Content-Type", "application/json");
         res.end(JSON.stringify(data));
-        return res;
       };
-      res.type = function (type) { res.setHeader("Content-Type", type); return res; };
-      res.send = function (body) { res.end(body); return res; };
 
       const url = new URL(req.url, "http://localhost");
       req.path = url.pathname;
